@@ -477,8 +477,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Generator
   piece: {fileID: 6751228672700292481, guid: b5a2b06864dfb6d4fa3be8a5133e05c7, type: 3}
-  width: 15
-  height: 10
+  width: 5
+  heigth: 5
+  bombsNumber: 5
 --- !u!1 &1834663853
 GameObject:
   m_ObjectHideFlags: 0
