@@ -3,148 +3,70 @@ using UnityEngine;
 
 public class PyramidCubeGenerator : MonoBehaviour
 {
-    [Header("Pyramid Dimensions")]
-    public float length = 10f; // Largo (eje Z)
-    public float width = 10f;  // Ancho (eje X)
-    public float height = 8f;  // Alto (eje Y)
-
-    [Header("Resolution")]
-    [Tooltip("Number of vertical layers. Higher values make the pyramid smoother (recommended: 10 to 20).")]
-    [Range(2, 25)]
-    public int resolution = 15;
-
-    [Header("Prefab & Appearance")]
-    [Tooltip("Drag your cube prefab here. If empty, default Unity cubes will be created.")]
+    public float length = 10f, width = 10f, height = 8f;
+    [Range(2, 20)] public int resolution = 10;
     public GameObject cubePrefab;
 
-    void Start()
+    void Start() => Generate();
+
+    public void Generate()
     {
-        GenerateCubePyramid();
-    }
+        int baseCubes = resolution * 2 - 1;
+        Vector3 scale = new Vector3(width / baseCubes, height / resolution, length / baseCubes);
+        List<GameObject> cubes = new List<GameObject>();
 
-    public void GenerateCubePyramid()
-    {
-        int layers = Mathf.Max(2, resolution);
-        int baseCubes = (layers * 2) - 1;
-
-        // Tamaño exacto de cada cubito para encajar con length, width y height
-        float stepX = width / baseCubes;
-        float stepY = height / layers;
-        float stepZ = length / baseCubes;
-        Vector3 cubeScale = new Vector3(stepX, stepY, stepZ);
-
-        List<GameObject> allCubes = new List<GameObject>();
-
-        // 1. Generar la cuadrícula 3D simétrica de cubos
-        for (int y = 0; y < layers; y++)
+        for (int y = 0; y < resolution; y++)
         {
-            int halfSpan = (layers - 1) - y;
-            float posY = (y + 0.5f) * stepY;
-
-            for (int x = -halfSpan; x <= halfSpan; x++)
-            {
-                float posX = x * stepX;
-
-                for (int z = -halfSpan; z <= halfSpan; z++)
+            int span = (resolution - 1) - y;
+            for (int x = -span; x <= span; x++)
+                for (int z = -span; z <= span; z++)
                 {
-                    float posZ = z * stepZ;
-
-                    GameObject cube;
-                    if (cubePrefab != null)
-                    {
-                        cube = Instantiate(cubePrefab, transform);
-                    }
-                    else
-                    {
-                        cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                        cube.transform.SetParent(transform);
-                    }
-
-                    cube.transform.localPosition = new Vector3(posX, posY, posZ);
-                    cube.transform.localRotation = Quaternion.identity;
-                    cube.transform.localScale = cubeScale;
-                    cube.name = $"PyramidCube_{x}_{y}_{z}";
-
-                    if (cube.GetComponentInChildren<Collider>() == null)
-                    {
-                        cube.AddComponent<BoxCollider>();
-                    }
-
-                    allCubes.Add(cube);
+                    Vector3 pos = new Vector3(x * scale.x, (y + 0.5f) * scale.y, z * scale.z);
+                    cubes.Add(SpawnCube(pos, scale));
                 }
-            }
         }
 
-        // 2. Sincronizar los colliders antes de lanzar los Raycasts
+        RemoveInnerCubes(cubes, scale);
+    }
+
+    GameObject SpawnCube(Vector3 pos, Vector3 scale)
+    {
+        GameObject cube = cubePrefab ? Instantiate(cubePrefab, transform) : GameObject.CreatePrimitive(PrimitiveType.Cube);
+        if (!cubePrefab) cube.transform.SetParent(transform);
+        cube.transform.localPosition = pos;
+        cube.transform.localRotation = Quaternion.identity;
+        cube.transform.localScale = scale;
+        if (!cube.GetComponentInChildren<Collider>()) cube.AddComponent<BoxCollider>();
+        return cube;
+    }
+
+    void RemoveInnerCubes(List<GameObject> cubes, Vector3 step)
+    {
         Physics.SyncTransforms();
+        Vector3 s = transform.lossyScale;
+        Vector3[] dirs = { transform.right, -transform.right, transform.up, -transform.up, transform.forward, -transform.forward };
+        float[] dists = { step.x * Mathf.Abs(s.x), step.x * Mathf.Abs(s.x), step.y * Mathf.Abs(s.y), step.y * Mathf.Abs(s.y), step.z * Mathf.Abs(s.z), step.z * Mathf.Abs(s.z) };
 
-        // 3. Direcciones y distancias exactas de Raycast por eje (adaptadas a la resolución)
-        Vector3 worldScale = transform.lossyScale;
-        float distX = stepX * Mathf.Abs(worldScale.x) * 0.9f;
-        float distY = stepY * Mathf.Abs(worldScale.y) * 0.9f;
-        float distZ = stepZ * Mathf.Abs(worldScale.z) * 0.9f;
+        List<GameObject> toDestroy = new List<GameObject>();
+        foreach (GameObject cube in cubes)
+            if (IsSurrounded(cube, dirs, dists)) toDestroy.Add(cube);
 
-        Vector3[] directions = new Vector3[]
-        {
-            transform.up,
-            -transform.up,
-            transform.right,
-            -transform.right,
-            transform.forward,
-            -transform.forward
-        };
-
-        float[] distances = new float[]
-        {
-            distY, distY,
-            distX, distX,
-            distZ, distZ
-        };
-
-        List<GameObject> internalCubes = new List<GameObject>();
-
-        foreach (GameObject cube in allCubes)
-        {
-            if (IsCompletelySurrounded(cube, directions, distances))
-            {
-                internalCubes.Add(cube);
-            }
-        }
-
-        // 4. Eliminar los cubos internos detectados
-        foreach (GameObject internalCube in internalCubes)
-        {
-            Destroy(internalCube);
-        }
-
-        Debug.Log($"Pirámide (Resolución {layers}): {allCubes.Count - internalCubes.Count} cubos exteriores | {internalCubes.Count} internos eliminados con Raycast.");
+        foreach (GameObject cube in toDestroy) Destroy(cube);
     }
 
-    private bool IsCompletelySurrounded(GameObject currentCube, Vector3[] directions, float[] distances)
+    bool IsSurrounded(GameObject cube, Vector3[] dirs, float[] dists)
     {
-        for (int i = 0; i < directions.Length; i++)
+        for (int i = 0; i < 6; i++)
         {
-            if (!HasNeighborInDirection(currentCube, directions[i], distances[i]))
-            {
-                return false;
-            }
+            bool hitNeighbor = false;
+            foreach (RaycastHit hit in Physics.RaycastAll(cube.transform.position, dirs[i], dists[i] * 0.9f))
+                if (hit.collider.transform.IsChildOf(transform) && !hit.collider.transform.IsChildOf(cube.transform))
+                {
+                    hitNeighbor = true;
+                    break;
+                }
+            if (!hitNeighbor) return false;
         }
-
         return true;
-    }
-
-    private bool HasNeighborInDirection(GameObject currentCube, Vector3 direction, float rayDistance)
-    {
-        RaycastHit[] hits = Physics.RaycastAll(currentCube.transform.position, direction, rayDistance);
-
-        foreach (RaycastHit hit in hits)
-        {
-            if (hit.collider.transform.IsChildOf(transform) && !hit.collider.transform.IsChildOf(currentCube.transform))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

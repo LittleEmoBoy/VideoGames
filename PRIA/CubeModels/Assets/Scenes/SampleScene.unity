@@ -179,7 +179,7 @@ Camera:
     height: 1
   near clip plane: 0.3
   far clip plane: 1000
-  field of view: 60
+  field of view: 117.2
   orthographic: 0
   orthographic size: 5
   m_Depth: -1
@@ -206,7 +206,7 @@ Transform:
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
   m_LocalRotation: {x: 0.2919146, y: -0, z: -0, w: 0.9564444}
-  m_LocalPosition: {x: -4.34, y: 4.62, z: -9.58}
+  m_LocalPosition: {x: 3.82, y: 6.24, z: -8.49}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -412,10 +412,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e89d940e845ea0b4b80422b02b7991c8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CubeGenerator
-  cubesPerSide: 5
-  cubeSize: 1
-  spacing: 0
-  hollowInside: 1
+  length: 10
+  width: 10
+  height: 10
+  resolution: 8
   cubePrefab: {fileID: 5975356092816543950, guid: 4f07be68d37de11448f9f6c2fbf08467, type: 3}
 --- !u!4 &631080345
 Transform:
@@ -426,7 +426,7 @@ Transform:
   m_GameObject: {fileID: 631080343}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: -0}
+  m_LocalPosition: {x: 11.72, y: 0, z: -0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -464,6 +464,7 @@ MonoBehaviour:
   length: 10
   width: 4
   height: 5
+  resolution: 12
   cubePrefab: {fileID: 5975356092816543950, guid: 4f07be68d37de11448f9f6c2fbf08467, type: 3}
 --- !u!4 &694223028
 Transform:
@@ -474,7 +475,7 @@ Transform:
   m_GameObject: {fileID: 694223026}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
-  m_LocalPosition: {x: -5.49, y: 0, z: -0}
+  m_LocalPosition: {x: -6.03, y: 0, z: -0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -524,6 +525,55 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1092035882
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1092035884}
+  - component: {fileID: 1092035883}
+  m_Layer: 0
+  m_Name: Octahedron
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1092035883
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1092035882}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83e56212f66e6f74d886b26814911396, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OctahedronCubeGenerator
+  length: 10
+  width: 10
+  height: 10
+  resolution: 5
+  cubePrefab: {fileID: 5975356092816543950, guid: 4f07be68d37de11448f9f6c2fbf08467, type: 3}
+--- !u!4 &1092035884
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1092035882}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.21, y: 0, z: -0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -588,3 +638,4 @@ SceneRoots:
   - {fileID: 631080345}
   - {fileID: 694223028}
   - {fileID: 1993974886}
+  - {fileID: 1092035884}

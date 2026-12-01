@@ -1,110 +1,75 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class RampCubeGenerator : MonoBehaviour
 {
-    [Header("Ramp Dimensions")]
-    public float length = 10f;
-    public float width = 4f;
-    public float height = 5f;
-
-    [Header("Prefab & Appearance")]
-    [Tooltip("Drag your cube prefab here to inherit its material, tag, layer, and scripts.")]
+    public float length = 10f, width = 4f, height = 5f;
+    [Range(2, 25)] public int resolution = 12;
     public GameObject cubePrefab;
 
+    void Start() => Generate();
 
-    void Start()
+    public void Generate()
     {
-        GenerateRamp();
-    }
+        Vector3 scale = new Vector3(width / resolution, height / resolution, length / resolution);
+        List<GameObject> cubes = new List<GameObject>();
 
-    public void GenerateRamp()
-    {
-        Mesh mesh = BuildRampMesh();
-
-        GameObject rampObj;
-        if (cubePrefab != null)
+        for (int z = 0; z < resolution; z++)
         {
-            rampObj = Instantiate(cubePrefab, transform);
-            rampObj.name = "DescendingRamp";
-            rampObj.transform.localPosition = Vector3.zero;
-            rampObj.transform.localRotation = Quaternion.identity;
-            rampObj.transform.localScale = Vector3.one;
-
-            // Replace BoxCollider from the cube prefab so physics match the slope
-            BoxCollider boxCol = rampObj.GetComponent<BoxCollider>();
-            if (boxCol != null)
-            {
-                boxCol.enabled = false;
-                Destroy(boxCol);
-            }
-        }
-        else
-        {
-            rampObj = new GameObject("DescendingRamp");
-            rampObj.transform.SetParent(transform, false);
+            int colHeight = resolution - z;
+            for (int x = 0; x < resolution; x++)
+                for (int y = 0; y < colHeight; y++)
+                {
+                    Vector3 pos = new Vector3(
+                        (x + 0.5f) * scale.x - width * 0.5f,
+                        (y + 0.5f) * scale.y,
+                        (z + 0.5f) * scale.z - length * 0.5f
+                    );
+                    cubes.Add(SpawnCube(pos, scale));
+                }
         }
 
-        MeshFilter meshFilter = rampObj.GetComponent<MeshFilter>();
-        if (meshFilter == null) meshFilter = rampObj.AddComponent<MeshFilter>();
-        meshFilter.mesh = mesh;
-
-        MeshCollider meshCollider = rampObj.GetComponent<MeshCollider>();
-        if (meshCollider == null) meshCollider = rampObj.AddComponent<MeshCollider>();
-        meshCollider.sharedMesh = mesh;
-
-        MeshRenderer rend = rampObj.GetComponent<MeshRenderer>();
-        if (rend == null) rend = rampObj.AddComponent<MeshRenderer>();
-
+        RemoveInnerCubes(cubes, scale);
     }
 
-    private Mesh BuildRampMesh()
+    GameObject SpawnCube(Vector3 pos, Vector3 scale)
     {
-        Mesh mesh = new Mesh();
-        mesh.name = "DescendingRampMesh";
+        GameObject cube = cubePrefab ? Instantiate(cubePrefab, transform) : GameObject.CreatePrimitive(PrimitiveType.Cube);
+        if (!cubePrefab) cube.transform.SetParent(transform);
+        cube.transform.localPosition = pos;
+        cube.transform.localRotation = Quaternion.identity;
+        cube.transform.localScale = scale;
+        if (!cube.GetComponentInChildren<Collider>()) cube.AddComponent<BoxCollider>();
+        return cube;
+    }
 
-        float hw = width * 0.5f;
-        float hl = length * 0.5f;
+    void RemoveInnerCubes(List<GameObject> cubes, Vector3 step)
+    {
+        Physics.SyncTransforms();
+        Vector3 s = transform.lossyScale;
+        Vector3[] dirs = { transform.right, -transform.right, transform.up, -transform.up, transform.forward, -transform.forward };
+        float[] dists = { step.x * Mathf.Abs(s.x), step.x * Mathf.Abs(s.x), step.y * Mathf.Abs(s.y), step.y * Mathf.Abs(s.y), step.z * Mathf.Abs(s.z), step.z * Mathf.Abs(s.z) };
 
-        Vector3 blb = new Vector3(-hw, 0f, -hl);
-        Vector3 brb = new Vector3(hw, 0f, -hl);
-        Vector3 blt = new Vector3(-hw, height, -hl);
-        Vector3 brt = new Vector3(hw, height, -hl);
-        Vector3 flb = new Vector3(-hw, 0f, hl);
-        Vector3 frb = new Vector3(hw, 0f, hl);
+        List<GameObject> toDestroy = new List<GameObject>();
+        foreach (GameObject cube in cubes)
+            if (IsSurrounded(cube, dirs, dists)) toDestroy.Add(cube);
 
-        Vector3[] vertices = new Vector3[]
+        foreach (GameObject cube in toDestroy) Destroy(cube);
+    }
+
+    bool IsSurrounded(GameObject cube, Vector3[] dirs, float[] dists)
+    {
+        for (int i = 0; i < 6; i++)
         {
-            blt, flb, frb, brt, // Slope
-            blb, blt, brt, brb, // Back wall
-            blb, brb, frb, flb, // Bottom base
-            blb, flb, blt,      // Left side
-            brb, brt, frb       // Right side
-        };
-
-        Vector2[] uvs = new Vector2[]
-        {
-            new Vector2(0, 1), new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1),
-            new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0),
-            new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1),
-            new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 1),
-            new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 0)
-        };
-
-        int[] triangles = new int[]
-        {
-            0, 1, 2,   0, 2, 3,
-            4, 5, 6,   4, 6, 7,
-            8, 9, 10,  8, 10, 11,
-            12, 13, 14,
-            15, 16, 17
-        };
-
-        mesh.vertices = vertices;
-        mesh.uv = uvs;
-        mesh.triangles = triangles;
-        mesh.RecalculateNormals();
-        mesh.RecalculateBounds();
-
-        return mesh;
+            bool hitNeighbor = false;
+            foreach (RaycastHit hit in Physics.RaycastAll(cube.transform.position, dirs[i], dists[i] * 0.9f))
+                if (hit.collider.transform.IsChildOf(transform) && !hit.collider.transform.IsChildOf(cube.transform))
+                {
+                    hitNeighbor = true;
+                    break;
+                }
+            if (!hitNeighbor) return false;
+        }
+        return true;
     }
 }
