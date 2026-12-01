@@ -2,31 +2,15 @@ using UnityEngine;
 
 public class RampCubeGenerator : MonoBehaviour
 {
-    [Header("Ramp Settings")]
-    [Tooltip("Number of cubes along the length (Distance).")]
-    public int length = 10;
+    [Header("Ramp Dimensions")]
+    public float length = 10f;
+    public float width = 4f;
+    public float height = 5f;
 
-    [Tooltip("Maximum number of cubes in height (Height).")]
-    public int height = 5;
-
-    [Tooltip("Number of cubes in width.")]
-    public int width = 4;
-
-    [Tooltip("Size of each individual cube.")]
-    public float cubeSize = 1f;
-
-    [Tooltip("Extra gap between cubes (0 = touching).")]
-    public float spacing = 0.05f;
-
-    [Tooltip("If enabled, skips interior cubes to improve performance.")]
-    public bool hollowInside = true;
-
-    [Header("Appearance (Optional)")]
-    [Tooltip("Assign your own cube prefab. If empty, default URP cubes will be created.")]
+    [Header("Prefab & Appearance")]
+    [Tooltip("Drag your cube prefab here to inherit its material, tag, layer, and scripts.")]
     public GameObject cubePrefab;
 
-    [Tooltip("URP Material to apply to all cubes (uses sharedMaterial for performance).")]
-    public Material cubeMaterial;
 
     void Start()
     {
@@ -35,67 +19,92 @@ public class RampCubeGenerator : MonoBehaviour
 
     public void GenerateRamp()
     {
-        float step = cubeSize + spacing;
+        Mesh mesh = BuildRampMesh();
 
-        // Center the ramp on X and Z, keeping the base at Y = 0
-        float offsetX = (width - 1) * step * 0.5f;
-        float offsetZ = (length - 1) * step * 0.5f;
-
-        int previousHeight = 0;
-
-        for (int z = 0; z < length; z++)
+        GameObject rampObj;
+        if (cubePrefab != null)
         {
-            // Calculate how many cubes tall this column should be
-            int currentHeight = Mathf.CeilToInt(((float)(z + 1) / length) * height);
+            rampObj = Instantiate(cubePrefab, transform);
+            rampObj.name = "DescendingRamp";
+            rampObj.transform.localPosition = Vector3.zero;
+            rampObj.transform.localRotation = Quaternion.identity;
+            rampObj.transform.localScale = Vector3.one;
 
-            for (int x = 0; x < width; x++)
+            // Replace BoxCollider from the cube prefab so physics match the slope
+            BoxCollider boxCol = rampObj.GetComponent<BoxCollider>();
+            if (boxCol != null)
             {
-                for (int y = 0; y < currentHeight; y++)
-                {
-                    // Skip inner cubes only if they are completely hidden on all sides
-                    if (hollowInside &&
-                        x > 0 && x < width - 1 &&
-                        y > 0 && y < currentHeight - 1 &&
-                        z > 0 && z < length - 1 &&
-                        y < previousHeight)
-                    {
-                        continue;
-                    }
-
-                    Vector3 localPosition = new Vector3(
-                        x * step - offsetX,
-                        y * step,
-                        z * step - offsetZ
-                    );
-
-                    GameObject smallCube;
-
-                    if (cubePrefab != null)
-                    {
-                        smallCube = Instantiate(cubePrefab, transform);
-                    }
-                    else
-                    {
-                        smallCube = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                        smallCube.transform.SetParent(transform);
-                    }
-
-                    smallCube.transform.localPosition = localPosition;
-                    smallCube.transform.localScale = Vector3.one * cubeSize;
-                    smallCube.name = $"RampCube_{x}_{y}_{z}";
-
-                    if (cubeMaterial != null)
-                    {
-                        Renderer rend = smallCube.GetComponent<Renderer>();
-                        if (rend != null)
-                        {
-                            rend.sharedMaterial = cubeMaterial;
-                        }
-                    }
-                }
+                boxCol.enabled = false;
+                Destroy(boxCol);
             }
-
-            previousHeight = currentHeight;
         }
+        else
+        {
+            rampObj = new GameObject("DescendingRamp");
+            rampObj.transform.SetParent(transform, false);
+        }
+
+        MeshFilter meshFilter = rampObj.GetComponent<MeshFilter>();
+        if (meshFilter == null) meshFilter = rampObj.AddComponent<MeshFilter>();
+        meshFilter.mesh = mesh;
+
+        MeshCollider meshCollider = rampObj.GetComponent<MeshCollider>();
+        if (meshCollider == null) meshCollider = rampObj.AddComponent<MeshCollider>();
+        meshCollider.sharedMesh = mesh;
+
+        MeshRenderer rend = rampObj.GetComponent<MeshRenderer>();
+        if (rend == null) rend = rampObj.AddComponent<MeshRenderer>();
+
+    }
+
+    private Mesh BuildRampMesh()
+    {
+        Mesh mesh = new Mesh();
+        mesh.name = "DescendingRampMesh";
+
+        float hw = width * 0.5f;
+        float hl = length * 0.5f;
+
+        Vector3 blb = new Vector3(-hw, 0f, -hl);
+        Vector3 brb = new Vector3(hw, 0f, -hl);
+        Vector3 blt = new Vector3(-hw, height, -hl);
+        Vector3 brt = new Vector3(hw, height, -hl);
+        Vector3 flb = new Vector3(-hw, 0f, hl);
+        Vector3 frb = new Vector3(hw, 0f, hl);
+
+        Vector3[] vertices = new Vector3[]
+        {
+            blt, flb, frb, brt, // Slope
+            blb, blt, brt, brb, // Back wall
+            blb, brb, frb, flb, // Bottom base
+            blb, flb, blt,      // Left side
+            brb, brt, frb       // Right side
+        };
+
+        Vector2[] uvs = new Vector2[]
+        {
+            new Vector2(0, 1), new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1),
+            new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0),
+            new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1),
+            new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 1),
+            new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 0)
+        };
+
+        int[] triangles = new int[]
+        {
+            0, 1, 2,   0, 2, 3,
+            4, 5, 6,   4, 6, 7,
+            8, 9, 10,  8, 10, 11,
+            12, 13, 14,
+            15, 16, 17
+        };
+
+        mesh.vertices = vertices;
+        mesh.uv = uvs;
+        mesh.triangles = triangles;
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+
+        return mesh;
     }
 }
