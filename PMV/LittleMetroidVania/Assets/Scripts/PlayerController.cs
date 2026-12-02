@@ -10,9 +10,11 @@ public class PlayerController : MonoBehaviour
     private Rigidbody2D rb;
     private SpriteRenderer spriteRenderer;
     private Collider2D playerCollider;
+    private Animator animator;
 
     private float horizontalInput;
     private bool jumpPressed;
+    private bool isGrounded;
     private GameDataControl gameData;
 
     [SerializeField] private int numLives = 3;
@@ -32,6 +34,7 @@ public class PlayerController : MonoBehaviour
     void Start()
     {
         spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        animator = GetComponentInChildren<Animator>();
         gameData = GameObject.Find("GameDataControl").GetComponent<GameDataControl>();
     }
 
@@ -48,11 +51,12 @@ public class PlayerController : MonoBehaviour
 
     void FixedUpdate()
     {
+        isGrounded = TouchingGround();
         rb.linearVelocity = new Vector2(horizontalInput * moveSpeed, rb.linearVelocity.y);
 
         if (jumpPressed)
         {
-            if (TouchingGround())
+            if (isGrounded)
             {
                 rb.AddForce(Vector2.up * jumpForce, ForceMode2D.Impulse);
             }
@@ -70,6 +74,9 @@ public class PlayerController : MonoBehaviour
         {
             spriteRenderer.flipX = true;
         }
+
+        animator.SetBool("isGrounded", isGrounded);
+        animator.SetBool("isRunning", horizontalInput != 0f);
     }
 
     void WinGame()
@@ -124,6 +131,7 @@ public class PlayerController : MonoBehaviour
 
         numLives -= damage;
         invulnerabilityTimer = invulnerabilityTime;
+        animator.SetTrigger("Hurt");
         Debug.Log("Vidas restantes: " + numLives);
 
         if (numLives <= 0)

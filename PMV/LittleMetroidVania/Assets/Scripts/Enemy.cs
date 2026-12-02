@@ -5,7 +5,9 @@ public class Enemy : MonoBehaviour
     private Vector3 initialPosition, finalDestination;
     public Vector3 endPosition;
     private SpriteRenderer spriteRenderer;
+    private Animator animator;
     private bool movingToEnd;
+    private bool hasJumpParameter;
 
     [SerializeField] private float velocity = 2f;
     [SerializeField] private int damage = 1;
@@ -17,8 +19,21 @@ public class Enemy : MonoBehaviour
     void Start()
     {
         spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        animator = GetComponentInChildren<Animator>();
         initialPosition = transform.position;
         movingToEnd = true;
+
+        if (animator != null && animator.runtimeAnimatorController != null)
+        {
+            foreach (AnimatorControllerParameter param in animator.parameters)
+            {
+                if (param.name == "isJumping")
+                {
+                    hasJumpParameter = true;
+                    break;
+                }
+            }
+        }
     }
 
     void Update()
@@ -29,6 +44,11 @@ public class Enemy : MonoBehaviour
     void LateUpdate()
     {
         spriteRenderer.flipX = !movingToEnd;
+
+        if (hasJumpParameter)
+        {
+            animator.SetBool("isJumping", movingToEnd);
+        }
     }
 
     private void MoveEnemy()

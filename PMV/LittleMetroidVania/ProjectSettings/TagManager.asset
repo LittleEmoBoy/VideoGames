@@ -44,11 +44,17 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
-  - name: Player
-    uniqueID: 4127564415
+  - name: Backgrounds
+    uniqueID: 328913395
     locked: 0
   - name: TileMap
     uniqueID: 43092381
+    locked: 0
+  - name: Player
+    uniqueID: 4127564415
+    locked: 0
+  - name: Foreground
+    uniqueID: 4098597795
     locked: 0
   m_RenderingLayers:
   - Default
