@@ -6,12 +6,14 @@ public class Enemy : MonoBehaviour
     public Vector3 endPosition;
     private SpriteRenderer spriteRenderer;
     private bool movingToEnd;
-    [SerializeField] private float velocity = 2f;
 
+    [SerializeField] private float velocity = 2f;
+    [SerializeField] private int damage = 1;
 
     void Awake()
     {
     }
+
     void Start()
     {
         spriteRenderer = GetComponentInChildren<SpriteRenderer>();
@@ -23,17 +25,10 @@ public class Enemy : MonoBehaviour
     {
         MoveEnemy();
     }
-    
-    void FixedUpdate()
+
+    void LateUpdate()
     {
-        if (movingToEnd)
-        {
-            spriteRenderer.flipX = false;
-        }
-        else
-        {
-            spriteRenderer.flipX = true;
-        }
+        spriteRenderer.flipX = !movingToEnd;
     }
 
     private void MoveEnemy()
@@ -43,5 +38,16 @@ public class Enemy : MonoBehaviour
 
         if (transform.position == endPosition) movingToEnd = false;
         else if (transform.position == initialPosition) movingToEnd = true;
+    }
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (collision.gameObject.CompareTag("Player"))
+        {
+            if (collision.gameObject.TryGetComponent(out PlayerController player))
+            {
+                player.TakeDamage(damage);
+            }
+        }
     }
 }

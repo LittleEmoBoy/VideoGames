@@ -23,7 +23,6 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float invulnerabilityTime = 1.5f;
     private float invulnerabilityTimer = 0f;
 
-
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -119,17 +118,11 @@ public class PlayerController : MonoBehaviour
         SceneManager.LoadScene("EndLevel");
     }
 
-    private void OnCollisionEnter2D(Collision2D collision)
+    public void TakeDamage(int damage = 1)
     {
-        if (collision.gameObject.CompareTag("Enemy") && invulnerabilityTimer <= 0f)
-        {
-            TakeDamage();
-        }
-    }
+        if (invulnerabilityTimer > 0f) return;
 
-    private void TakeDamage()
-    {
-        numLives--;
+        numLives -= damage;
         invulnerabilityTimer = invulnerabilityTime;
         Debug.Log("Vidas restantes: " + numLives);
 
@@ -140,11 +133,10 @@ public class PlayerController : MonoBehaviour
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
-{
-    if (collision.CompareTag("Goal"))
     {
-        WinGame();
+        if (collision.CompareTag("Goal"))
+        {
+            WinGame();
+        }
     }
-}
-
 }
