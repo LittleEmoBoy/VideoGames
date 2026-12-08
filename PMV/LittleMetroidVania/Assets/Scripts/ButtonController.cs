@@ -6,7 +6,7 @@ public class ButtonController : MonoBehaviour
     public void OnPlayButton()
     {
         // Escena que se carga al pulsar Jugar
-        SceneManager.LoadScene("Level1");
+        SceneManager.LoadScene("Level2");
     }
 
     public void OnMenuButton()
