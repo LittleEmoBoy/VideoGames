@@ -2,15 +2,21 @@ using UnityEngine;
 
 public class PowerUpController : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
+    [SerializeField] private int extraLives = 1;
+    private bool collected = false;
 
-    // Update is called once per frame
-    void Update()
+    private void OnTriggerEnter2D(Collider2D collision)
     {
-        
+        if (collected) return;
+
+        if (collision.CompareTag("Player"))
+        {
+            if (collision.TryGetComponent(out PlayerController player))
+            {
+                collected = true;
+                player.AddLife(extraLives);
+                Destroy(gameObject);
+            }
+        }
     }
 }

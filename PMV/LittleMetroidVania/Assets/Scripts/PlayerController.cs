@@ -14,6 +14,7 @@ public class PlayerController : MonoBehaviour
 
     private float horizontalInput;
     private bool jumpPressed;
+    private bool shootPressed;
     private bool isGrounded;
     private GameDataControl gameData;
 
@@ -24,6 +25,19 @@ public class PlayerController : MonoBehaviour
 
     [SerializeField] private float invulnerabilityTime = 1.5f;
     private float invulnerabilityTimer = 0f;
+
+    [SerializeField] private Color damageColor = Color.red;
+    [SerializeField] private float flashInterval = 0.1f;
+    private Color originalColor;
+    private float flashTimer = 0f;
+    private bool isFlashingRed = false;
+
+    [SerializeField] private GameObject shotPrefab;
+    [SerializeField] private Transform firePoint;
+    [SerializeField] private float fireCooldown = 0.25f;
+    [SerializeField] private float shootAnimDuration = 0.35f;
+    private float fireTimer = 0f;
+    private float shootAnimTimer = 0f;
 
     void Awake()
     {
@@ -36,6 +50,7 @@ public class PlayerController : MonoBehaviour
         spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         animator = GetComponentInChildren<Animator>();
         gameData = GameObject.Find("GameDataControl").GetComponent<GameDataControl>();
+        originalColor = spriteRenderer.color;
     }
 
     void Update()
@@ -46,6 +61,25 @@ public class PlayerController : MonoBehaviour
         if (invulnerabilityTimer > 0f)
         {
             invulnerabilityTimer -= Time.deltaTime;
+        }
+
+        if (fireTimer > 0f)
+        {
+            fireTimer -= Time.deltaTime;
+        }
+
+        if (shootPressed)
+        {
+            if (fireTimer <= 0f)
+            {
+                Shoot();
+                fireTimer = fireCooldown;
+            }
+            shootPressed = false;
+        }
+        if (shootAnimTimer > 0f)
+        {
+            shootAnimTimer -= Time.deltaTime;
         }
     }
 
@@ -77,9 +111,49 @@ public class PlayerController : MonoBehaviour
 
         animator.SetBool("isGrounded", isGrounded);
         animator.SetBool("isRunning", horizontalInput != 0f);
+        animator.SetBool("isShooting", shootAnimTimer > 0f);
+
+        HandleDamageFlash();
     }
 
-    void WinGame()
+    private void Shoot()
+    {
+        shootAnimTimer = shootAnimDuration;
+
+        if (shotPrefab == null || firePoint == null) return;
+
+        float direction = spriteRenderer.flipX ? -1f : 1f;
+        Vector3 localOffset = firePoint.localPosition;
+        Vector3 spawnPos = transform.position + new Vector3(Mathf.Abs(localOffset.x) * direction, localOffset.y, 0f);
+
+        GameObject bullet = Instantiate(shotPrefab, spawnPos, Quaternion.identity);
+        if (bullet.TryGetComponent(out ShotController shot))
+        {
+            shot.Launch(direction);
+        }
+    }
+
+    private void HandleDamageFlash()
+    {
+        if (invulnerabilityTimer > 0f)
+        {
+            flashTimer -= Time.deltaTime;
+            if (flashTimer <= 0f)
+            {
+                isFlashingRed = !isFlashingRed;
+                spriteRenderer.color = isFlashingRed ? damageColor : originalColor;
+                flashTimer = flashInterval;
+            }
+        }
+        else if (spriteRenderer.color != originalColor)
+        {
+            spriteRenderer.color = originalColor;
+            isFlashingRed = false;
+            flashTimer = 0f;
+        }
+    }
+
+    public void WinGame()
     {
         score = numLives * 100 + (int)(timeLevel - timeWasted);
         gameData.Score = score;
@@ -92,22 +166,33 @@ public class PlayerController : MonoBehaviour
         horizontalInput = 0f;
 
         Keyboard keyboard = Keyboard.current;
-        if (keyboard == null) return;
+        if (keyboard != null)
+        {
+            if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed)
+            {
+                horizontalInput = 1f;
+            }
+            else if (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed)
+            {
+                horizontalInput = -1f;
+            }
 
-        if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed)
-        {
-            horizontalInput = 1f;
-        }
-        else if (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed)
-        {
-            horizontalInput = -1f;
+            if (keyboard.spaceKey.wasPressedThisFrame ||
+                keyboard.wKey.wasPressedThisFrame ||
+                keyboard.upArrowKey.wasPressedThisFrame)
+            {
+                jumpPressed = true;
+            }
+
+            if (keyboard.fKey.wasPressedThisFrame)
+            {
+                shootPressed = true;
+            }
         }
 
-        if (keyboard.spaceKey.wasPressedThisFrame ||
-            keyboard.wKey.wasPressedThisFrame ||
-            keyboard.upArrowKey.wasPressedThisFrame)
+        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
         {
-            jumpPressed = true;
+            shootPressed = true;
         }
     }
 
@@ -131,6 +216,9 @@ public class PlayerController : MonoBehaviour
 
         numLives -= damage;
         invulnerabilityTimer = invulnerabilityTime;
+        isFlashingRed = true;
+        spriteRenderer.color = damageColor;
+        flashTimer = flashInterval;
         animator.SetTrigger("Hurt");
         Debug.Log("Vidas restantes: " + numLives);
 
@@ -138,6 +226,12 @@ public class PlayerController : MonoBehaviour
         {
             EndGame();
         }
+    }
+
+    public void AddLife(int amount = 1)
+    {
+        numLives += amount;
+        Debug.Log("¡Vida extra! Vidas actuales: " + numLives);
     }
 
     private void OnTriggerEnter2D(Collider2D collision)

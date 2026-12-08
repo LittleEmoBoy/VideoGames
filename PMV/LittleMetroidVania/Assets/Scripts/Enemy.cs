@@ -8,9 +8,11 @@ public class Enemy : MonoBehaviour
     private Animator animator;
     private bool movingToEnd;
     private bool hasJumpParameter;
+    private bool isDead;
 
     [SerializeField] private float velocity = 2f;
     [SerializeField] private int damage = 1;
+    [SerializeField] private GameObject deathEffectPrefab;
 
     void Awake()
     {
@@ -58,6 +60,29 @@ public class Enemy : MonoBehaviour
 
         if (transform.position == endPosition) movingToEnd = false;
         else if (transform.position == initialPosition) movingToEnd = true;
+    }
+
+    public void Die()
+    {
+        if (isDead) return;
+        isDead = true;
+
+        if (deathEffectPrefab != null)
+        {
+            GameObject effect = Instantiate(deathEffectPrefab, transform.position, Quaternion.identity);
+            float destroyDelay = 0.45f;
+
+            if (effect.TryGetComponent(out Animator fxAnimator) &&
+                fxAnimator.runtimeAnimatorController != null &&
+                fxAnimator.runtimeAnimatorController.animationClips.Length > 0)
+            {
+                destroyDelay = fxAnimator.runtimeAnimatorController.animationClips[0].length;
+            }
+
+            Destroy(effect, destroyDelay);
+        }
+
+        Destroy(gameObject);
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
