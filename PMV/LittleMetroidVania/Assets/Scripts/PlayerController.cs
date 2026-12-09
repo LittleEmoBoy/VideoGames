@@ -19,6 +19,8 @@ public class PlayerController : MonoBehaviour
     private GameDataControl gameData;
 
     [SerializeField] private int numLives = 3;
+    [SerializeField] private int maxLives = 4;
+    private LivesUI livesUI;
     [SerializeField] private float timeLevel = 60f;
     private float timeWasted = 0f;
     private int score = 0;
@@ -51,6 +53,8 @@ public class PlayerController : MonoBehaviour
         animator = GetComponentInChildren<Animator>();
         gameData = GameObject.Find("GameDataControl").GetComponent<GameDataControl>();
         originalColor = spriteRenderer.color;
+        livesUI = FindObjectOfType<LivesUI>();
+        UpdateLivesUI();
     }
 
     void Update()
@@ -214,12 +218,14 @@ public class PlayerController : MonoBehaviour
     {
         if (invulnerabilityTimer > 0f) return;
 
-        numLives -= damage;
+        numLives = Mathf.Max(0, numLives - damage);
         invulnerabilityTimer = invulnerabilityTime;
         isFlashingRed = true;
         spriteRenderer.color = damageColor;
         flashTimer = flashInterval;
+        shootAnimTimer = 0f;
         animator.SetTrigger("Hurt");
+        UpdateLivesUI();
         Debug.Log("Vidas restantes: " + numLives);
 
         if (numLives <= 0)
@@ -231,7 +237,16 @@ public class PlayerController : MonoBehaviour
     public void AddLife(int amount = 1)
     {
         numLives += amount;
+        UpdateLivesUI();
         Debug.Log("¡Vida extra! Vidas actuales: " + numLives);
+    }
+
+    private void UpdateLivesUI()
+    {
+        if (livesUI != null)
+        {
+            livesUI.UpdateLives(numLives, maxLives);
+        }
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
