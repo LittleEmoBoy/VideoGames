@@ -2,19 +2,26 @@ using UnityEngine;
 
 public class GameDataControl : MonoBehaviour
 {
-    private int score;
-    private bool hasWon;
+    public static GameDataControl Instance { get; private set; }
 
-    public int Score { get => score; set => score = value; }
-    public bool HasWon { get => hasWon; set => hasWon = value; }
+    public int Score { get; set; }
+    public bool HasWon { get; set; }
 
     private void Awake()
     {
-        int numberInstances = FindObjectsOfType<GameDataControl>().Length;
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
 
-        if (numberInstances != 1)
-            Destroy(this.gameObject);
-        else
-            DontDestroyOnLoad(this.gameObject);
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
+    }
+
+    public void ResetData()
+    {
+        Score = 0;
+        HasWon = false;
     }
 }

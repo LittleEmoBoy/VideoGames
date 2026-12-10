@@ -7,8 +7,8 @@ public class TotemGoal : MonoBehaviour
     [SerializeField] private Color unlockedColor = Color.white;
 
     private Tilemap tilemap;
-    private bool isUnlocked = false;
-    private bool hasWon = false;
+    private bool isUnlocked;
+    private bool hasWon;
 
     private void Awake()
     {
@@ -17,29 +17,42 @@ public class TotemGoal : MonoBehaviour
 
     private void Start()
     {
-        int enemiesLeft = FindObjectsByType<Enemy>(FindObjectsSortMode.None).Length;
-        isUnlocked = enemiesLeft == 0;
+        if (LevelManager.Instance != null)
+        {
+            isUnlocked = LevelManager.Instance.AllEnemiesDefeated;
+            LevelManager.Instance.OnAllEnemiesDefeated += UnlockTotem;
+        }
+        else
+        {
+            isUnlocked = true;
+        }
+
         tilemap.color = isUnlocked ? unlockedColor : lockedColor;
     }
 
-    private void Update()
+    private void OnDestroy()
     {
-        if (!isUnlocked && FindObjectsByType<Enemy>(FindObjectsSortMode.None).Length == 0)
+        if (LevelManager.Instance != null)
         {
-            isUnlocked = true;
-            tilemap.color = unlockedColor;
-            Debug.Log("¡Todos los enemigos eliminados! El tótem está activo.");
+            LevelManager.Instance.OnAllEnemiesDefeated -= UnlockTotem;
         }
+    }
+
+    private void UnlockTotem()
+    {
+        isUnlocked = true;
+        tilemap.color = unlockedColor;
+        Debug.Log("All enemies defeated! The totem is now active.");
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
         if (hasWon || !collision.CompareTag("Player")) return;
 
-        int enemiesLeft = FindObjectsByType<Enemy>(FindObjectsSortMode.None).Length;
-        if (enemiesLeft > 0)
+        if (!isUnlocked)
         {
-            Debug.Log("¡Tótem bloqueado! Te faltan " + enemiesLeft + " enemigos por eliminar.");
+            int left = LevelManager.Instance != null ? LevelManager.Instance.EnemiesRemaining : 0;
+            Debug.Log("Totem locked! " + left + " enemies remaining.");
             return;
         }
 
@@ -55,10 +68,10 @@ public class TotemGoal : MonoBehaviour
 
     private void TriggerWin(Collider2D collision)
     {
-        if (collision.TryGetComponent(out PlayerController player))
+        if (collision.TryGetComponent(out PlayerController player) && LevelManager.Instance != null)
         {
             hasWon = true;
-            player.WinGame();
+            LevelManager.Instance.WinLevel(player.NumLives);
         }
     }
 }

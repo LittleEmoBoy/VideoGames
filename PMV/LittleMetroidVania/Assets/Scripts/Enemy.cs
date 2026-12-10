@@ -2,28 +2,27 @@ using UnityEngine;
 
 public class Enemy : MonoBehaviour
 {
-    private Vector3 initialPosition, finalDestination;
+    [Header("Movement")]
     public Vector3 endPosition;
+    [SerializeField] private float velocity = 2f;
+
+    [Header("Combat")]
+    [SerializeField] private int damage = 1;
+    [SerializeField] private int scoreValue = 150;
+    [SerializeField] private GameObject deathEffectPrefab;
+
+    private Vector3 initialPosition;
     private SpriteRenderer spriteRenderer;
     private Animator animator;
-    private bool movingToEnd;
+    private bool movingToEnd = true;
     private bool hasJumpParameter;
     private bool isDead;
 
-    [SerializeField] private float velocity = 2f;
-    [SerializeField] private int damage = 1;
-    [SerializeField] private GameObject deathEffectPrefab;
-
-    void Awake()
-    {
-    }
-
-    void Start()
+    private void Start()
     {
         spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         animator = GetComponentInChildren<Animator>();
         initialPosition = transform.position;
-        movingToEnd = true;
 
         if (animator != null && animator.runtimeAnimatorController != null)
         {
@@ -38,12 +37,12 @@ public class Enemy : MonoBehaviour
         }
     }
 
-    void Update()
+    private void Update()
     {
         MoveEnemy();
     }
 
-    void LateUpdate()
+    private void LateUpdate()
     {
         spriteRenderer.flipX = !movingToEnd;
 
@@ -55,8 +54,8 @@ public class Enemy : MonoBehaviour
 
     private void MoveEnemy()
     {
-        finalDestination = movingToEnd ? endPosition : initialPosition;
-        transform.position = Vector3.MoveTowards(transform.position, finalDestination, velocity * Time.deltaTime);
+        Vector3 destination = movingToEnd ? endPosition : initialPosition;
+        transform.position = Vector3.MoveTowards(transform.position, destination, velocity * Time.deltaTime);
 
         if (transform.position == endPosition) movingToEnd = false;
         else if (transform.position == initialPosition) movingToEnd = true;
@@ -67,32 +66,43 @@ public class Enemy : MonoBehaviour
         if (isDead) return;
         isDead = true;
 
-        if (deathEffectPrefab != null)
+        if (AudioManager.Instance != null)
         {
-            GameObject effect = Instantiate(deathEffectPrefab, transform.position, Quaternion.identity);
-            float destroyDelay = 0.45f;
-
-            if (effect.TryGetComponent(out Animator fxAnimator) &&
-                fxAnimator.runtimeAnimatorController != null &&
-                fxAnimator.runtimeAnimatorController.animationClips.Length > 0)
-            {
-                destroyDelay = fxAnimator.runtimeAnimatorController.animationClips[0].length;
-            }
-
-            Destroy(effect, destroyDelay);
+            AudioManager.Instance.PlayExplosion();
         }
 
+        if (LevelManager.Instance != null)
+        {
+            LevelManager.Instance.NotifyEnemyDefeated(scoreValue);
+        }
+
+        SpawnDeathEffect();
         Destroy(gameObject);
+    }
+
+    private void SpawnDeathEffect()
+    {
+        if (deathEffectPrefab == null) return;
+
+        GameObject effect = Instantiate(deathEffectPrefab, transform.position, Quaternion.identity);
+        float destroyDelay = 0.45f;
+
+        if (effect.TryGetComponent(out Animator fxAnimator) &&
+            fxAnimator.runtimeAnimatorController != null &&
+            fxAnimator.runtimeAnimatorController.animationClips.Length > 0)
+        {
+            destroyDelay = fxAnimator.runtimeAnimatorController.animationClips[0].length;
+        }
+
+        Destroy(effect, destroyDelay);
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        if (collision.gameObject.CompareTag("Player"))
+        if (collision.gameObject.CompareTag("Player") &&
+            collision.gameObject.TryGetComponent(out PlayerController player))
         {
-            if (collision.gameObject.TryGetComponent(out PlayerController player))
-            {
-                player.TakeDamage(damage);
-            }
+            player.TakeDamage(damage);
         }
     }
 }

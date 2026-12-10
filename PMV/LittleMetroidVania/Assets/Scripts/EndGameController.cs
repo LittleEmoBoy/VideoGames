@@ -3,21 +3,21 @@ using TMPro;
 
 public class EndGameController : MonoBehaviour
 {
-    private GameDataControl gameData;
     public TextMeshProUGUI mensajeFinalTxt;
 
-    void Start()
+    private void Start()
     {
-        gameData = GameObject.Find("GameDataControl").GetComponent<GameDataControl>();
+        if (GameDataControl.Instance == null)
+        {
+            mensajeFinalTxt.text = "Final Result:\nGAME OVER";
+            return;
+        }
 
-        // Mensaje según si ha ganado o perdido
-        string mensajeFinal = gameData.HasWon ? "HAS GANADO!!!" : "UPS...HAS PERDIDO";
+        bool hasWon = GameDataControl.Instance.HasWon;
+        string finalMessage = hasWon
+            ? "Final Result:\n\nYOU WIN!\nSCORE: " + GameDataControl.Instance.Score
+            : "Final Result:\n\nYOU LOST";
 
-        // Si ha ganado, añade la puntuación
-        if (gameData.HasWon)
-            mensajeFinal += " PUNTUACIÓN: " + gameData.Score;
-
-        // Asigna el texto al objeto en pantalla
-        mensajeFinalTxt.text = mensajeFinal;
+        mensajeFinalTxt.text = finalMessage;
     }
 }

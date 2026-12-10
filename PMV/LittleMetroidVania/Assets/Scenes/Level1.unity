@@ -492,8 +492,14 @@ MonoBehaviour:
   moveSpeed: 5
   jumpForce: 8
   numLives: 3
-  timeLevel: 60
+  maxLives: 4
   invulnerabilityTime: 1.5
+  damageColor: {r: 1, g: 0, b: 0, a: 1}
+  flashInterval: 0.1
+  shotPrefab: {fileID: 8010519592646828000, guid: c9f161e629ce2974fbfa85b562240ff0, type: 3}
+  firePoint: {fileID: 0}
+  fireCooldown: 0.25
+  shootAnimDuration: 0.35
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -4004,6 +4010,8 @@ MonoBehaviour:
   endPosition: {x: 15.09, y: -3.69, z: 0}
   velocity: 2
   damage: 0
+  scoreValue: 150
+  deathEffectPrefab: {fileID: 0}
 --- !u!1001 &5080499591705012326
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4109,6 +4117,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7467450874276973436, guid: 783c01e600119aa458a06415837223ad, type: 3}
+      propertyPath: deathEffectPrefab
+      value: 
+      objectReference: {fileID: 781931370536529368, guid: 357b23d5c597443498895d1e73836e37, type: 3}
     - target: {fileID: 7676075784568925674, guid: 783c01e600119aa458a06415837223ad, type: 3}
       propertyPath: m_Name
       value: Enemy2
@@ -4170,6 +4182,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Enemy
       objectReference: {fileID: 0}
+    - target: {fileID: 6616559016621686267, guid: d949b0eef7fea3847b306c546e5a815e, type: 3}
+      propertyPath: deathEffectPrefab
+      value: 
+      objectReference: {fileID: 781931370536529368, guid: 357b23d5c597443498895d1e73836e37, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

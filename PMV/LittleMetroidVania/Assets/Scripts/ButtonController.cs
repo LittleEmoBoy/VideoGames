@@ -5,25 +5,33 @@ public class ButtonController : MonoBehaviour
 {
     public void OnPlayButton()
     {
-        // Escena que se carga al pulsar Jugar
+        PlayClick();
         SceneManager.LoadScene("Level2");
     }
 
     public void OnMenuButton()
     {
-        // Escena que se carga al pulsar Menú (en Créditos y FinNivel)
+        PlayClick();
         SceneManager.LoadScene("Menu");
     }
 
     public void OnCreditsButton()
     {
-        // Escena que se carga al pulsar Créditos en el menú principal
+        PlayClick();
         SceneManager.LoadScene("Credits");
     }
 
     public void OnExitButton()
     {
-        // Ejecución para el botón SALIR
+        PlayClick();
         Application.Quit();
+    }
+
+    private void PlayClick()
+    {
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayMenuButton();
+        }
     }
 }
