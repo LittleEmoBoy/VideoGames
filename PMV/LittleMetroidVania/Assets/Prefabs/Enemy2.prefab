@@ -92,9 +92,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 34db16ccc4e6f0d4f8a14435848b8fa7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
-  endPosition: {x: 2.09, y: -3.94, z: 0}
+  endPosition: {x: 20.797, y: 1.927415, z: 0}
   velocity: 2
-  damage: 2
+  damage: 1
+  scoreValue: 150
+  deathEffectPrefab: {fileID: 781931370536529368, guid: 357b23d5c597443498895d1e73836e37, type: 3}
 --- !u!1 &8115807501261997482
 GameObject:
   m_ObjectHideFlags: 0

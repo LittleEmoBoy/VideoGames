@@ -142,7 +142,7 @@ Transform:
   m_GameObject: {fileID: 5227016970531697346}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 10.17, y: 1.5, z: -10}
+  m_LocalPosition: {x: 6.17, y: 1.5, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -251,6 +251,37 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!1 &5977416285787662394
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5646138003734015240}
+  m_Layer: 0
+  m_Name: FirePoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5646138003734015240
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5977416285787662394}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.35, y: 0.21, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2934164356443540360}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8279349185162464614
 GameObject:
   m_ObjectHideFlags: 0
@@ -285,6 +316,7 @@ Transform:
   m_Children:
   - {fileID: 2536558816720272090}
   - {fileID: 926086497352762790}
+  - {fileID: 5646138003734015240}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!50 &8145369479041070424
@@ -324,7 +356,7 @@ CapsuleCollider2D:
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: 4b17f0c7b33b4a04098d5c60cead0af7, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -366,7 +398,11 @@ MonoBehaviour:
   moveSpeed: 5
   jumpForce: 8
   numLives: 3
-  timeLevel: 60
+  maxLives: 4
   invulnerabilityTime: 1.5
   damageColor: {r: 1, g: 0, b: 0, a: 1}
   flashInterval: 0.1
+  shotPrefab: {fileID: 8010519592646828000, guid: c9f161e629ce2974fbfa85b562240ff0, type: 3}
+  firePoint: {fileID: 5646138003734015240}
+  fireCooldown: 0.25
+  shootAnimDuration: 0.35

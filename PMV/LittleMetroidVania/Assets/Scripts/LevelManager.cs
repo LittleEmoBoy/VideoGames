@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -16,6 +17,9 @@ public class LevelManager : MonoBehaviour
 
     [Header("Level Settings")]
     [SerializeField] private string endSceneName = "EndLevel";
+     [SerializeField] private string nextLevelSceneName = "";
+    [SerializeField] private bool winOnAllEnemiesDefeated = false;
+    [SerializeField] private float autoWinDelay = 0.5f;
 
     private float currentScore;
     private int lastDisplayedScore;
@@ -70,7 +74,24 @@ public class LevelManager : MonoBehaviour
         if (enemiesRemaining == 0)
         {
             OnAllEnemiesDefeated?.Invoke();
+
+            if (winOnAllEnemiesDefeated)
+            {
+                StartCoroutine(AutoWinRoutine());
+            }
         }
+    }
+
+    private IEnumerator AutoWinRoutine()
+    {
+        if (autoWinDelay > 0f)
+        {
+            yield return new WaitForSeconds(autoWinDelay);
+        }
+
+        PlayerController player = FindFirstObjectByType<PlayerController>();
+        int remainingLives = player != null ? player.NumLives : 0;
+        WinLevel(remainingLives);
     }
 
     public void WinLevel(int remainingLives)
@@ -84,6 +105,7 @@ public class LevelManager : MonoBehaviour
         {
             GameDataControl.Instance.Score = finalScore;
             GameDataControl.Instance.HasWon = true;
+            GameDataControl.Instance.NextLevelScene = nextLevelSceneName;
         }
 
         SceneManager.LoadScene(endSceneName);
@@ -103,6 +125,7 @@ public class LevelManager : MonoBehaviour
         {
             GameDataControl.Instance.Score = 0;
             GameDataControl.Instance.HasWon = false;
+            GameDataControl.Instance.NextLevelScene = string.Empty;
         }
 
         SceneManager.LoadScene(endSceneName);

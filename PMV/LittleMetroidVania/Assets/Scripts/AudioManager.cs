@@ -14,6 +14,9 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private AudioClip explosionClip;
     [SerializeField] private AudioClip gameOverClip;
     [SerializeField] private AudioClip menuButtonClip;
+    [SerializeField] private AudioClip pauseClip;
+    [SerializeField] private AudioClip unpauseClip;
+    [SerializeField] private AudioClip owlClip;
 
     [Header("Music Clips")]
     [SerializeField] private AudioClip menuMusicClip;
@@ -97,6 +100,22 @@ public class AudioManager : MonoBehaviour
         musicSource.Play();
     }
 
+    public void PauseMusic()
+    {
+        if (musicSource != null && musicSource.isPlaying)
+        {
+            musicSource.Pause();
+        }
+    }
+
+    public void ResumeMusic()
+    {
+        if (musicSource != null && musicSource.clip != null)
+        {
+            musicSource.UnPause();
+        }
+    }
+
     private void PlaySFX(AudioClip clip)
     {
         if (clip != null)
@@ -112,4 +131,7 @@ public class AudioManager : MonoBehaviour
     public void PlayExplosion() => PlaySFX(explosionClip);
     public void PlayGameOver() => PlaySFX(gameOverClip);
     public void PlayMenuButton() => PlaySFX(menuButtonClip);
+    public void PlayPause() => PlaySFX(pauseClip);
+    public void PlayUnpause() => PlaySFX(unpauseClip);
+    public void PlayOwl() => PlaySFX(owlClip);
 }

@@ -149,6 +149,9 @@ MonoBehaviour:
   explosionClip: {fileID: 8300000, guid: 7213f0ae5785c384db575e56faa20265, type: 3}
   gameOverClip: {fileID: 8300000, guid: 73dfc42d885ca4b44babe78bc6d07aff, type: 3}
   menuButtonClip: {fileID: 8300000, guid: 344ba15be3ae0c742828b59e4f860931, type: 3}
+  pauseClip: {fileID: 8300000, guid: 4e5b6cf35cc18b747af14c606a2e7ebd, type: 3}
+  unpauseClip: {fileID: 8300000, guid: 596e3801f034faf4caa62d0926839845, type: 3}
+  owlClip: {fileID: 8300000, guid: 05838d0239644634b97028ab501b902b, type: 3}
   menuMusicClip: {fileID: 8300000, guid: 3a936143a0785314e9d3a79d59e831a6, type: 3}
   levelMusicClip: {fileID: 8300000, guid: f560479597c00434f852971cb5e13a9f, type: 3}
   sfxVolume: 1

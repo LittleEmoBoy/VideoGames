@@ -42,32 +42,22 @@ public class TotemGoal : MonoBehaviour
     {
         isUnlocked = true;
         tilemap.color = unlockedColor;
-        Debug.Log("All enemies defeated! The totem is now active.");
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if (hasWon || !collision.CompareTag("Player")) return;
-
-        if (!isUnlocked)
-        {
-            int left = LevelManager.Instance != null ? LevelManager.Instance.EnemiesRemaining : 0;
-            Debug.Log("Totem locked! " + left + " enemies remaining.");
-            return;
-        }
-
-        TriggerWin(collision);
+        TryTriggerWin(collision);
     }
 
     private void OnTriggerStay2D(Collider2D collision)
     {
-        if (hasWon || !isUnlocked || !collision.CompareTag("Player")) return;
-
-        TriggerWin(collision);
+        TryTriggerWin(collision);
     }
 
-    private void TriggerWin(Collider2D collision)
+    private void TryTriggerWin(Collider2D collision)
     {
+        if (hasWon || !isUnlocked || !collision.CompareTag("Player")) return;
+
         if (collision.TryGetComponent(out PlayerController player) && LevelManager.Instance != null)
         {
             hasWon = true;

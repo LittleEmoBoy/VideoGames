@@ -62,6 +62,8 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        if (PauseController.IsPaused) return;
+
         ReadInput();
         UpdateTimers();
         HandleShootingInput();
@@ -86,6 +88,8 @@ public class PlayerController : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (PauseController.IsPaused) return;
+
         UpdateSpriteDirection();
         UpdateAnimations();
         HandleDamageFlash();
@@ -203,7 +207,7 @@ public class PlayerController : MonoBehaviour
 
     public void TakeDamage(int damage = 1)
     {
-        if (invulnerabilityTimer > 0f) return;
+        if (PauseController.IsPaused || invulnerabilityTimer > 0f) return;
 
         numLives = Mathf.Max(0, numLives - damage);
         invulnerabilityTimer = invulnerabilityTime;

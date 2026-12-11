@@ -6,7 +6,24 @@ public class ButtonController : MonoBehaviour
     public void OnPlayButton()
     {
         PlayClick();
-        SceneManager.LoadScene("Level2");
+
+        if (GameDataControl.Instance != null)
+        {
+            GameDataControl.Instance.ResetData();
+        }
+
+        SceneManager.LoadScene("Level1");
+    }
+
+    public void OnNextButton()
+    {
+        PlayClick();
+
+        if (GameDataControl.Instance != null &&
+            !string.IsNullOrEmpty(GameDataControl.Instance.NextLevelScene))
+        {
+            SceneManager.LoadScene(GameDataControl.Instance.NextLevelScene);
+        }
     }
 
     public void OnMenuButton()

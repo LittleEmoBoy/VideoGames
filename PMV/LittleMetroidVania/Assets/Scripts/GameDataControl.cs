@@ -6,6 +6,7 @@ public class GameDataControl : MonoBehaviour
 
     public int Score { get; set; }
     public bool HasWon { get; set; }
+    public string NextLevelScene { get; set; }
 
     private void Awake()
     {
@@ -23,5 +24,6 @@ public class GameDataControl : MonoBehaviour
     {
         Score = 0;
         HasWon = false;
+        NextLevelScene = string.Empty;
     }
 }
