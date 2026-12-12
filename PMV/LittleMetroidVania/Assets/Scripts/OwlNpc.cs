@@ -76,6 +76,11 @@ public class OwlNPC : MonoBehaviour
         {
             dialogueBox.SetActive(false);
             hideMessageTimer = 0f;
+
+            Vector3 bubblePos = dialogueBox.transform.localPosition;
+            bubblePos.y = -Mathf.Abs(bubblePos.y);
+            dialogueBox.transform.localPosition = bubblePos;
+
         }
 
         if (ceilingPoint != null)
